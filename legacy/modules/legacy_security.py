@@ -366,8 +366,11 @@ class LegacySecurityMod(loader.Module):
 
             try:
                 user = await self._client.get_entity(user, exp=0)
-            except ValueError:
-                await utils.answer(message, self.strings("no_args"))
+            except (ValueError, TypeError):
+                await utils.answer(
+                    message, 
+                    self.strings("user_not_found").format(utils.escape_html(str(user)))
+                )
                 return
         else:
             if not message.is_reply:
@@ -377,7 +380,7 @@ class LegacySecurityMod(loader.Module):
             group, user = args, await (await message.get_reply_message()).get_sender()
 
         if not (group := self._sgroups.get(group)):
-            await utils.answer(message, self.strings("sgroup_not_found").format(group))
+            await utils.answer(message, self.strings("sgroup_not_found").format(group, group))
             return
 
         user_id = user.user_id if isinstance(user, PeerUser) else user.id
@@ -418,8 +421,11 @@ class LegacySecurityMod(loader.Module):
 
             try:
                 user = await self._client.get_entity(user, exp=0)
-            except ValueError:
-                await utils.answer(message, self.strings("no_args"))
+            except (ValueError, TypeError):
+                await utils.answer(
+                    message, 
+                    self.strings("user_not_found").format(utils.escape_html(str(user)))
+                )
                 return
         else:
             if not message.is_reply:
@@ -429,7 +435,7 @@ class LegacySecurityMod(loader.Module):
             group, user = args, await (await message.get_reply_message()).get_sender()
 
         if not (group := self._sgroups.get(group)):
-            await utils.answer(message, self.strings("sgroup_not_found").format(group))
+            await utils.answer(message, self.strings("sgroup_not_found").format(group, group))
             return
 
         user_id = user.user_id if isinstance(user, PeerUser) else user.id
@@ -1061,7 +1067,8 @@ class LegacySecurityMod(loader.Module):
                 if arg_target.isdigit() or arg_target.startswith("@") or arg_target.startswith("-"):
                     try:
                         target = await self._client.get_entity(
-                            int(arg_target) if arg_target.isdigit or arg_target.startswith("-") else arg_target
+                            int(arg_target) if arg_target.isdigit() or arg_target.startswith("-") else arg_target,
+                            exp=0,
                         )
                         rule_name = args[2]
                     except (ValueError, TypeError):
@@ -1087,7 +1094,7 @@ class LegacySecurityMod(loader.Module):
             await utils.answer(
                 message,
                 self.strings("rule_removed").format(
-                    utils.escape_html(args[1]),
+                    utils.escape_html(rule_name),
                     utils.get_entity_url(target),
                     utils.escape_html(get_display_name(target)),
                     utils.escape_html(rule_name),
@@ -1104,21 +1111,28 @@ class LegacySecurityMod(loader.Module):
             target_rule = args[2]
 
             initial_len = len(group.permissions)
-            group.permissions = [r for r in group.permissions if r.get("rule") != target_rule]
+            new_permissions = [
+                r for r in group.permissions if r.get("rule") != target_rule
+            ]
 
-            if len(group.permissions) == initial_len:
+            if len(new_permissions) == initial_len:
                 await utils.answer(message, self.strings("no_rules"))
                 return
 
+            self._sgroups[group.name] = SecurityGroup(
+                group.name,
+                group.users,
+                new_permissions,
+            )
+            group = self._sgroups[group.name]
             self._reload_sgroups()
 
             await utils.answer(
                 message,
                 self.strings("rule_removed").format(
-                    utils.escape_html(args[2]),
+                    utils.escape_html(target_rule),
                     "",
                     utils.escape_html(group.name),
-                    utils.escape_html(target_rule),
                 ),
             )
 
@@ -1137,9 +1151,9 @@ class LegacySecurityMod(loader.Module):
             await utils.answer(
                 message,
                 self.strings("rule_removed").format(
+                    utils.escape_html(rule_name),
                     utils.get_entity_url(target),
                     utils.escape_html(get_display_name(target)),
-                    utils.escape_html(rule_name)
                 )
             )
 

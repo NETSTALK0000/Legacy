@@ -188,7 +188,10 @@ class LegacySettingsMod(loader.Module):
             await utils.answer(message, self.strings("mod404").format(args))
             return
 
-        args = next((x.lower() == args.lower() for x in watchers), False)
+        args = next((x for x in watchers if x.lower() == args.lower()), False)
+        if not args:
+            await utils.answer(message, self.strings("mod404").format(args))
+            return
 
         current_bl = [
             v for k, v in disabled_watchers.items() if k.lower() == args.lower()
@@ -765,7 +768,7 @@ class LegacySettingsMod(loader.Module):
                 photo=("https://i.postimg.cc/52yrpPLG/legacy-opening-tunnel.png"),
             )
 
-        url = await main.legacy.web.get_url(proxy_pass=True)
+        url = (await main.legacy.web.get_url(proxy_pass=True)).strip()
 
         await form.edit(
             self.strings("tunnel_opened"),

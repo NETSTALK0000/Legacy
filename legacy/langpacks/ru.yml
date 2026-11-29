@@ -43,6 +43,7 @@ legacy_security:
   no_tsec: "<emoji document_id=5251741320690551495>👎</emoji> <b>У вас нет ни одного тсека.</b>"
   owner_target: "<emoji document_id=5447644880824181073>⚠️</emoji> <b>Этот пользователь - владелец, его права не могут управляться таргетированной безопасностью</b>"
   rules_removed: '<emoji document_id=5472308992514464048>🔐</emoji> <b>Правила таргетированной безопасности для <a href="{}">{}</a> удалены</b>'
+  user_not_found: "🚫 <b>Пользователь <code>{}</code> не найден.</b>\nПроверьте ID или юзернейм."
   rule_removed: '<emoji document_id=5472308992514464048>🔐</emoji> <b>Удалено правило безопасности (</b><code>{}</code><b>) для <a href="{}">{}</a>'
   chat_inline: "⚠️ <b>Вы не можете создать правило inline-команды для чатов!</b>"
   for: "на"
@@ -92,6 +93,8 @@ legacy_security:
   _cmd_doc_newsgroup: "<имя> - Создать новую группу безопасности"
   _cmd_doc_sgroupadd: "<имя> [пользователь или ответ] - Добавить пользователя в группу безопасности"
   _cmd_doc_sgroupdel: "<имя> [пользователь или ответ] - Удалить пользователя из группы безопасности"
+  li: '<emoji document_id=4974307891025543730>▫️</emoji> <b><a href="{}">{}</a></b> <b>| префикс:</b> <code>{}</code>'
+  everyone: "🌍 Все (Inline)"
 
 legacy_settings:
   watchers: "<emoji document_id=5424885441100782420>👀</emoji> <b>Смотрители:</b>\n\n<b>{}</b>"
@@ -161,6 +164,10 @@ legacy_settings:
   core_protection_confirm: "⚠️ <b>ВНИМАТЕЛЬНО ПРОЧТИТЕ!</b>\n\nУдаляя защиту ядра, вы подтверждаете, что знаете что это и для чего оно. В обычном сценарии жизни вам <b>не нужно</b>. Если вы не разработчик, вам <b>не нужно</b>. Если вы не уверены, вам <b>не нужно</b>.\n\n<b>Вы уверены, что хотите удалить защиту ядра?</b>"
   core_protection_btn: "🔓 Удалить защиту ядра"
   core_protection_removed: "🔓 <b>Защита ядра успешно удалена</b>"
+  no_args: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Не указаны аргументы</b>"
+  invoke404: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Внутренний метод отладки</b> <code>{}</code> <b>не найден, следовательно не может быть вызван</b>"
+  module404: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Модуль</b> <code>{}</code> <b>не найден</b>"
+  invoking: "<emoji document_id=5213452215527677338>⏳</emoji> <b>Вызов внутреннего метода отладки</b> <code>{}</code> <b>у</b> <code>{}</code><b>...</b>"
 
 terminal:
   _cls_doc: "Выполняет команды"
@@ -184,6 +191,7 @@ terminal:
   _cmd_doc_terminal: "<команда> - Запустить команду в системе"
   _cmd_doc_terminate: "[-f to force kill] - Ответьте на сообщение, чтобы убить процесс"
   _cmd_doc_pip: "Устанавливать и управлять Python-пакетами через pip"
+  danger_command: "❌ <b>Выполнение команды (<code>{}</code>) было отменено ради вашей безопасности.</b>\n\n💡 <i>Это мера безопасности. Не сообщайте о ней</i>"
 
 legacy_backup:
   period: "⌚️ <b>Юнит «ALPHA»</b> создает регулярные резервные копии. Эти настройки можно изменить позже.\n\nПожалуйста, выберите периодичность резервного копирования"
@@ -235,8 +243,8 @@ settings:
   db_cleared: "<emoji document_id=5197474765387864959>👍</emoji> <b>База очищена</b>"
   legacy: | 
     <blockquote>{}</blockquote>
-    <blockquote><emoji document_id=6028346797368283073>✈️</emoji> <b>Legacy-Tl-New:</b> <i>{}</i>
-    <blockquote><b><emoji document_id=5258391003806584549>🧃</emoji> <b>Aiogram:</b> <i>{}</i>
+    <blockquote><emoji document_id=6028346797368283073>✈️</emoji> <b>legacy-tl-New-Fork:</b> <i>{}</i></blockquote>
+    <blockquote><emoji document_id=5258391003806584549>🧃</emoji> <b>Aiogram:</b> <i>{}</i>
     <emoji document_id=5289608677244811430>📁</emoji> <b>Python:</b> <i>{}</i></blockquote>
     <blockquote><emoji document_id=5316692281451887373>⭐️</emoji> <b>Особая благодарность</b></blockquote>
     <blockquote>@Netstalk404 — поддержка + поиск и исправление багов</blockquote>
@@ -352,6 +360,7 @@ test:
   cancel: "🚫 Отмена"
   logs_cleared: "<emoji document_id=5255831443816327915>🗑</emoji> <b>Логи очищены</b>"
   _cmd_doc_clearlogs: "Очистить логи"
+  bad_module: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Модуль не найден</b>"
 
 update_notifier:
   update_required: "🆕 <b>Доступно обновление Legacy!</b>\n\nВышла новая версия Legacy.\n🔮 <b>Legacy <s>{}</s> -> {}</b>\n\n{}"
@@ -392,8 +401,9 @@ api_protection:
   args_invalid: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Неверные аргументы</b>"
   suspended_for: "<emoji document_id=5458450833857322148>👌</emoji> <b>Защита API отключена на {} секунд</b>"
   on: "<emoji document_id=5458450833857322148>👌</emoji> <b>Защита включена</b>"
-  off: "<emoji document_id=5458450833857322148>👌</emoji> <b>Защита отключена</b>"
-  u_sure: "<emoji document_id=5312383351217201533>⚠️</emoji> <b>Ты уверен?</b>"
+  off: "<emoji document_id=5458450833857322148>👌</emoji> <b>Защита API отключена.</b>\n\n<i>Теперь аккаунт уязвим к FloodWait. Будь осторожен с массовыми запросами!</i>"
+  u_sure_off: "<emoji document_id=5312383351217201533>⚠️</emoji> <b>Ты уверен что хочешь отключить API защиту?\n\n⛔Telegram может временно ограничить или вовсе заморозить ваш аккаунт за слишком частые запросы на его API!!!.</b>"
+  u_sure_on: "<emoji document_id=5312383351217201533>⚠️</emoji> <b>Ты уверен что хочешь включить API защиту?\n\n✅Это может привести к тому, что юзербот будет заморожен на некоторое время, если он превысит лимиты запросов.</b>"
   _cfg_time_sample: "Временной промежуток, по которому будет считаться количество запросов"
   _cfg_threshold: "Порог запросов, при котором будет срабатывать защита"
   _cfg_local_floodwait: "Заморозить юзербота на это количество секунд, если лимит запросов превышен"
@@ -460,11 +470,11 @@ loader:
   ml_load_module: "<emoji document_id=5873204392429096339>🔄</emoji> Выгружаю модуль ввиде файла..."
   not_exact: "<emoji document_id=5355133243773435190>⚠️</emoji> <i>Точного совпадения не найдено, поэтому вместо него отображается наиболее близкий результат</i>"
   args: "<emoji document_id=5210952531676504517>❌</emoji> <b>Вы должны указать аргументы</b>"
-  loadmod_confirm_pm_message: "<emoji document_id=5451732530048802485>⏳</emoji> <i>Ожидаю вашего подтверждения...</i>"
+  #cloadmod_confirm_pm_message: "<emoji document_id=5451732530048802485>⏳</emoji> <i>Ожидаю вашего подтверждения...</i>"
   loadmod_cancelled: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Загрузка модуля отменена</b>"
-  loadmod_confirm_pm: "⚠️ <b>Внимание!</b>\n\nЗагрузка модулей из неизвестных источников <b><u>очень опасна</u></b> и может привести к <b>удалению учетной записи или компрометации сессии</b>. Убедитесь, что вы знаете этого пользователя и <b><u>100%</u></b> доверяете ему.\n\n<b>Вы хотите продолжить загрузку модуля?</b>"
-  loadmod_confirm_pm_yes: "✅ Да, продолжить"
-  loadmod_confirm_pm_no: "🚫 Нет, отмена"
+  # loadmod_confirm_pm: "⚠️ <b>Внимание!</b>\n\nЗагрузка модулей из неизвестных источников <b><u>очень опасна</u></b> и может привести к <b>удалению учетной записи или компрометации сессии</b>. Убедитесь, что вы знаете этого пользователя и <b><u>100%</u></b> доверяете ему.\n\n<b>Вы хотите продолжить загрузку модуля?</b>"
+  # loadmod_confirm_pm_yes: "✅ Да, продолжить"
+  # loadmod_confirm_pm_no: "🚫 Нет, отмена"
   repo_config_doc: "Ссылка для загрузки модулей"
   add_repo_config_doc: "Дополнительные репозитории"
   avail_header: "🎢 <b>Официальные модули из репозитория</b>"
@@ -474,7 +484,7 @@ loader:
   bad_unicode: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Неверная кодировка модуля</b>"
   load_failed: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Загрузка не увенчалась успехом. Смотри логи.</b>"
   loaded: "<blockquote><emoji document_id=5253521692008917018>🌙</emoji> <b>Модуль</b> <code>{}</code>{} <b>загружен {}</b>{}{}{}{}{}{}{}</blockquote>"
-  mod_config: "<emoji document_id=5316832430529722441>⚙️</emoji> <b>Доступно</b> <code>{}</code> <b>значений для конфигурации</b>"
+  mod_config: "<emoji document_id=5316832430529722441>⚙️</emoji> <b>Доступно</b> <code>{}</code> <b>значений для конфигурации. Открыть:</b> <code>{prefix}config {module}</code>"
   no_class: "<b>А что выгружать то?</b>"
   unloaded: "{} <b>Модуль {} выгружен.</b>"
   not_unloaded: "{} <b>Модуль {} не выгружен.</b>"
@@ -482,7 +492,7 @@ loader:
   not_found_mul: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Не удалось найти модули: {}!</b>"
   requirements_failed: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Ошибка установки зависимостей</b>"
   requirements_installing: "<blockquote><emoji document_id=5316770651720137011>🚀</emoji> <b>Устанавливаю зависимости:</b></blockquote>\n\n<blockquote><b>{}</b></blockquote>"
-  requirements_restart: "<emoji document_id=5875145601682771643>🚀</emoji> <b>Зависимости установлены, но нужна перезагрузка для применения</b> <code>{}</code>"
+  requirements_restart: "<emoji document_id=5875145601682771643>🚀</emoji> <b>Зависимости установлены, но нужна перезагрузка для применения</b> <code>{}</code>\n\n<i>💡 Введите:</i> <code>{}restart -f</code> <i>чтобы применить.</i>\n<b>⚠️ После перезагрузки загрузите модуль ещё раз.</b>"
   all_modules_deleted: "<emoji document_id=5784993237412351403>✅</emoji> <b>Модули удалены</b>"
   undoc: "<emoji document_id=5427052514094619126>🤷‍♀️</emoji> Нет описания"
   ihandler: "\n<emoji document_id=5372981976804366741>🤖</emoji> <code>{}</code> {}"
@@ -548,6 +558,7 @@ translations:
   rpc_error: "<emoji document_id=5877477244938489129>🚫</emoji> <b>Команда</b> <code>{}</code> <b>не удалась из-за ошибки RPC:</b> <code>{}</code>"
   _cmd_doc_dllangpack: "[ссылка на пак | пустое чтобы удалить] - Изменить внешний пак перевода"
   _cmd_doc_setlang: "[языки] - Изменить стандартный язык"
+  loading: "⏳ <b>Применяю настройки...</b>"
 
 eval:
   eval: "<emoji document_id={}>💻</emoji><b> Код:</b>\n<pre><code class=\"language-{}\">{}</code></pre>"
