@@ -32,9 +32,9 @@ class Translations(loader.Module):
         }
 
         lang2country = {"en": "🇬🇧", "ua": "🇺🇦", "ru": "🇷🇺"}
-
-        lang = lang2country.get(lang) or utils.get_lang_flag(lang)
-        return emoji_flags.get(lang, lang)
+        lang_norm = lang.lower()
+        flag = lang2country.get(lang_norm) or utils.get_lang_flag(lang_norm)
+        return emoji_flags.get(flag, flag)
 
     @loader.command()
     async def setlang(self, message: Message):
@@ -58,13 +58,18 @@ class Translations(loader.Module):
 
         status_msg = await utils.answer(message, self.strings("loading"))
 
-        if any(len(i) != 2 and not utils.check_url(i) for i in args.split()):
+        normalized_items = [
+            x if utils.check_url(x) else x.lower() for x in args.split()
+        ]
+
+        if any(len(i) != 2 and not utils.check_url(i) for i in normalized_items):
             await utils.answer(status_msg, self.strings("incorrect_language"))
             return
 
         seen = set()
         seen_add = seen.add
-        args = " ".join(x for x in args.split() if not (x in seen or seen_add(x)))
+        args = " ".join(x for x in normalized_items if not (x in seen or seen_add(x)))
+
 
         self._db.set(translations.__name__, "lang", args)
         await self.allmodules.reload_translations()
