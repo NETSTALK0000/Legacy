@@ -88,12 +88,12 @@ class Evaluator(loader.Module):
 
         if self.config["hide_telethon_results"] and contains_message(result):
             result = None
-
-        if callable(getattr(result, "stringify", None)):
-            with contextlib.suppress(Exception):
-                result = str(result.stringify())
-        else:
-            result = str(result)
+        if result is not None:
+            if callable(getattr(result, "stringify", None)):
+                with contextlib.suppress(Exception):
+                    result = str(result.stringify())
+            else:
+                result = str(result)
 
         with contextlib.suppress(MessageIdInvalidError):
             await utils.answer(
@@ -107,7 +107,7 @@ class Evaluator(loader.Module):
                     self.strings["result"].format(
                         "python", f"{utils.escape_html(self.censor(str(result)))}"
                     )
-                    if result
+                    if result is not None or not printed_output
                     else ""
                 )
                 + (
