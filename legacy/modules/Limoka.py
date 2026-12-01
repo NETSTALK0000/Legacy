@@ -1162,6 +1162,26 @@ class Limoka(loader.Module):
             message, module_info, module_path, args, result, 0, {}
         )
 
+    async def _back_to_start_form(self, call: InlineCall, message: Message):
+        markup = [
+            [
+                {
+                    "text": "✍️ " + self.strings["enter_query"],
+                    "input": self.strings["enter_query"],
+                    "handler": self._enter_query_handler,
+                }
+            ],
+            [
+                {
+                    "text": self.strings["global_button"],
+                    "callback": self._show_global_form,
+                    "args": (message,),
+                }
+            ],
+            [{"text": self.strings.get("close", "❌ Close"), "action": "close"}],
+        ]
+        await call.edit(self.strings["start_search_form"], reply_markup=markup)
+
     async def _show_global_form(self, call: InlineCall, message: Message):
         markup = [
             [
@@ -1175,7 +1195,8 @@ class Limoka(loader.Module):
             [
                 {
                     "text": "🔙 " + self.strings["back"],
-                    "callback": self._inline_void,
+                    "callback": self._back_to_start_form,
+                    "args": (message,),
                 }
             ],
             [

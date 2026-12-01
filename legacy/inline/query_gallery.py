@@ -78,8 +78,8 @@ class QueryGallery(InlineUnit):
                 and "next_handler" in i
                 and (
                     callable(i["next_handler"])
-                    or asyncio.iscoroutinefunction(i)
-                    or isinstance(i, list)
+                    or asyncio.iscoroutinefunction(i["next_handler"])
+                    or isinstance(i["next_handler"], list)
                 )
                 and isinstance(i["title"], str)
                 and isinstance(i["description"], str)
@@ -141,9 +141,9 @@ class QueryGallery(InlineUnit):
                         "HTML",
                         disable_web_page_preview=True,
                     ),
-                    thumb_url=photo_url,
-                    thumb_width=128,
-                    thumb_height=128,
+                    thumbnail_url=photo_url,
+                    thumbnail_width=128,
+                    thumbnail_height=128,
                 )
             ]
 

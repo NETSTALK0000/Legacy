@@ -247,7 +247,6 @@ class APIRatelimiterMod(loader.Module):
     async def _finish(self, call: InlineCall):
         is_disabled = self.get("disable_protection", True)
         self.set("disable_protection", not is_disabled)
-        await call.edit(self.strings("off" if is_disabled else "on"))
 
         text = self.strings("off" if is_disabled else "on")
         

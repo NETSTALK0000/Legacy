@@ -510,7 +510,8 @@ class TelegramLogsHandler(logging.Handler):
                 exc = LegacyException.from_exc_info(
                     *record.exc_info,
                     stack=record.__dict__.get("stack", None),
-                    comment=record.msg % record.args,
+                    comment=record.getMessage(),
+
                 )
 
                 if not self.ignore_common or all(

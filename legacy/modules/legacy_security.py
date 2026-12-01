@@ -860,11 +860,11 @@ class LegacySecurityMod(loader.Module):
             ),
             reply_markup=[
                 {
-                    "text": self.strings("confirm_btn"),
+                    "text": self.strings("confirm"),
                     "callback": self._add_rule,
                     "args": (target_type, target, rule, duration),
                 },
-                {"text": self.strings("cancel_btn"), "action": "close"},
+                {"text": self.strings("cancel"), "action": "close"},
             ],
         )
 
@@ -1194,8 +1194,8 @@ class LegacySecurityMod(loader.Module):
             return
 
         if args == "sgroup":
-            group = utils.get_args(message)[1]
-            if not (group := self._sgroups.get(group)):
+            raw_args = utils.get_args(message)
+            if len(raw_args) < 2 or not (group := self._sgroups.get(raw_args[1])):
                 await utils.answer(message, self.strings("no_target"))
                 return
 

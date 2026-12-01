@@ -97,11 +97,19 @@ class InlineManager(
     async def _cleaner(self):
         """Cleans outdated inline units"""
         while True:
+            now = time.time()
             for unit_id, unit in self._units.copy().items():
-                if (unit.get("ttl") or (time.time() + self._markup_ttl)) < time.time():
-                    del self._units[unit_id]
+                ttl = unit.get("ttl") or (unit.setdefault("_created", now) + self._markup_ttl)
+                if ttl < now:
+                    self._units.pop(unit_id, None)
+
+            for btn_id, item in self._custom_map.copy().items():
+                ttl = item.get("ttl") or (item.setdefault("_created", now) + self._markup_ttl)
+                if ttl < now:
+                    self._custom_map.pop(btn_id, None)
 
             await asyncio.sleep(5)
+
 
     async def register_manager(
         self,
