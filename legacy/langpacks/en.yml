@@ -145,7 +145,7 @@ legacy_settings:
   user_nn_list: "<emoji document_id=5469791106591890404>🪄</emoji> <b>NoNick is enabled for these users:</b>\n\n{}"
   chat_nn_list: "<emoji document_id=5469791106591890404>🪄</emoji> <b>NoNick is enabled for these chats:</b>\n\n{}"
   nothing: "<emoji document_id=5427052514094619126>🤷‍♀️</emoji> <b>Nothing to show...</b>"
-  privacy_leak: "⚠️ <b>This command gives access to your Legacy web interface. It's not recommended to run it in public group chats. Consider using it in <a href='tg://openmessage?user_id={}'>Saved messages</a>. Type</b> <code>{}proxypass force_insecure</code> <b>to ignore this warning</b>"
+  privacy_leak: "⚠️ <b>This command gives access to your Legacy web interface. It's not recommended to run it in public group chats. Consider using it in <a href='tg://openmessage?user_id={}'>Saved messages</a>. Type</b> <code>{}weburl force_insecure</code> <b>to ignore this warning</b>"
   privacy_leak_nowarn: "⚠️ <b>This command gives access to your Legacy web interface. It's not recommended to run it in public group chats. Consider using it in <a href='tg://openmessage?user_id={}'>Saved messages</a>.</b>"
   opening_tunnel: "🔁 <b>Opening tunnel to Legacy web interface...</b>"
   tunnel_opened: "🎉 <b>Tunnel opened. This link is valid for about 1 hour</b>"

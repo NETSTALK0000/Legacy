@@ -42,7 +42,7 @@ GROUPS = [
     "stats",
     "stickers",
     "stories",
-    "upadates",
+    "updates",
     "upload",
     "users",
 ]

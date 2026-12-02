@@ -1260,13 +1260,13 @@ class LoaderMod(loader.Module):
 
     def flush_cache(self) -> int:
         """Flush the cache of links to modules"""
-        count = sum(map(len, self._links_cache.values()))
+        count = sum(len(v.get("data", [])) for v in self._links_cache.values())
         self._links_cache = {}
         return count
 
     def inspect_cache(self) -> int:
         """Inspect the cache of links to modules"""
-        return sum(map(len, self._links_cache.values()))
+        return sum(len(v.get("data", [])) for v in self._links_cache.values())
 
     async def reload_core(self) -> int:
         """Forcefully reload all core modules"""

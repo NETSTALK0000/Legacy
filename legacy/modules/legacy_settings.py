@@ -835,7 +835,7 @@ class LegacySettingsMod(loader.Module):
                 self._client._legacy_perms_cache = {}
             elif method == "flush_loader_cache":
                 result = (
-                    f"Сброшено {await self.lookup('loader').flush_cache()} записей кэша"
+                    f"Сброшено {self.lookup('loader').flush_cache()} записей кэша"
                 )
             elif method == "flush_cache":
                 count = self.lookup("loader").flush_cache()
