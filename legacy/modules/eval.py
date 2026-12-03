@@ -62,7 +62,13 @@ class Evaluator(loader.Module):
     def _wrap_text(self, text: str, width: int = 38) -> str:
         lines = text.splitlines()
         wrapped = [
-            textwrap.fill(line, width=width, break_long_words=True, break_on_hyphens=False)
+            textwrap.fill(
+                line,
+                width=width,
+                break_long_words=True,
+                break_on_hyphens=False,
+                replace_whitespace=False,
+            )
             if len(line) > width
             else line
             for line in lines
@@ -88,7 +94,9 @@ class Evaluator(loader.Module):
                 "err", "4985626654563894116", "python", "", "error", "", line_idx=2
             )
             blocks.append(f"<h1>{err_title}</h1>")
-            blocks.append(f'<pre><code class="language-error">{utils.escape_html(err)}</code></pre>')
+            blocks.append(
+                f'<pre><code class="language-error">{utils.escape_html(self._wrap_text(err))}</code></pre>'
+            )
             return "".join(blocks)
 
         if res is not None:
