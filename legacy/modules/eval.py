@@ -5,18 +5,22 @@
 # 🔑 https://www.gnu.org/licenses/agpl-3.0.html
 
 import contextlib
+import html
 import itertools
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import typing
-from types import ModuleType
 from io import StringIO
+from types import ModuleType
 
 import legacytl
 from legacytl.errors.rpcerrorlist import MessageIdInvalidError
 from legacytl.sessions import StringSession
+from legacytl.tl.functions.messages import EditMessageRequest, SendMessageRequest
 from legacytl.tl.types import Message
 from legacytl.tl.types.messages import AffectedMessages
 from meval import meval
@@ -24,6 +28,10 @@ from meval import meval
 from .. import loader, utils
 from ..log import LegacyException
 
+try:
+    from legacytl.tl.types import InputRichMessageHTML
+except ImportError:
+    InputRichMessageHTML = None
 
 @loader.tds
 class Evaluator(loader.Module):
@@ -38,6 +46,128 @@ class Evaluator(loader.Module):
                 validator=loader.validators.Boolean(),
             )
         )
+
+    def _extract_title(self, key: str, *args, line_idx: int = 0) -> str:
+        raw = self.strings(key).format(*args)
+        lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]
+        target = lines[line_idx] if len(lines) > line_idx else (lines[0] if lines else "")
+        clean = re.sub(r"</?b>", "", target).strip()
+        clean = re.sub(
+            r'<emoji\s+document_id=["\']?(\d+)["\']?\s*>(.*?)</emoji>',
+            r'<tg-emoji emoji-id="\1">\2</tg-emoji>',
+            clean,
+        )
+        return clean
+
+    def _wrap_text(self, text: str, width: int = 38) -> str:
+        lines = text.splitlines()
+        wrapped = [
+            textwrap.fill(line, width=width, break_long_words=True, break_on_hyphens=False)
+            if len(line) > width
+            else line
+            for line in lines
+        ]
+        return "\n".join(wrapped)
+
+
+    def _build_rich(
+        self,
+        code: str,
+        res: typing.Optional[str] = None,
+        out: typing.Optional[str] = None,
+        err: typing.Optional[str] = None,
+    ) -> str:
+        code_title = self._extract_title("eval", "4985626654563894116", "python", "")
+        blocks = [
+            f"<h1>{code_title}</h1>",
+            f'<pre><code class="language-python">{utils.escape_html(code)}</code></pre>',
+        ]
+
+        if err is not None:
+            err_title = self._extract_title(
+                "err", "4985626654563894116", "python", "", "error", "", line_idx=2
+            )
+            blocks.append(f"<h1>{err_title}</h1>")
+            blocks.append(f'<pre><code class="language-error">{utils.escape_html(err)}</code></pre>')
+            return "".join(blocks)
+
+        if res is not None:
+            res_title = self._extract_title("result", "python", "")
+            blocks.append(f"<h1>{res_title}</h1>")
+            blocks.append(f'<pre><code class="language-python">{utils.escape_html(self._wrap_text(res)) or " "}</code></pre>')
+
+
+        if out:
+            out_title = self._extract_title("output", "python", "")
+            blocks.append(f"<h1>{out_title}</h1>")
+            blocks.append(f'<pre><code class="language-python">{utils.escape_html(self._wrap_text(out)) or " "}</code></pre>')
+
+        return "".join(blocks)
+
+    async def _answer_eval(
+        self,
+        message: Message,
+        code: str,
+        res: typing.Optional[str] = None,
+        out: typing.Optional[str] = None,
+        err: typing.Optional[str] = None,
+    ):
+        if InputRichMessageHTML is not None:
+            rich_html = self._build_rich(code, res=res, out=out, err=err)
+            try:
+                peer = await self._client.get_input_entity(message.chat_id)
+                if message.out:
+                    await self._client(
+                        EditMessageRequest(
+                            peer=peer,
+                            id=message.id,
+                            message="Python Eval",
+                            rich_message=InputRichMessageHTML(html=rich_html),
+                        )
+                    )
+                else:
+                    await self._client(
+                        SendMessageRequest(
+                            peer=peer,
+                            message="Python Eval",
+                            reply_to=legacytl.tl.types.InputReplyToMessage(
+                                reply_to_msg_id=message.id
+                            ),
+                            rich_message=InputRichMessageHTML(html=rich_html),
+                        )
+                    )
+                return
+            except Exception:
+                pass
+
+        code_esc = utils.escape_html(code)
+        if err is not None:
+            stock_html = self.strings("err").format(
+                "4985626654563894116",
+                "python",
+                code_esc,
+                "error",
+                utils.escape_html(err),
+            )
+        else:
+            stock_html = self.strings["eval"].format(
+                "4985626654563894116",
+                "python",
+                code_esc,
+            )
+            if res is not None or not out:
+                stock_html += self.strings["result"].format(
+                    "python", utils.escape_html(str(res))
+                )
+            if out:
+                stock_html += self.strings["output"].format(
+                    "python", utils.escape_html(out)
+                )
+
+        with contextlib.suppress(MessageIdInvalidError):
+            await utils.answer(message, stock_html)
+
+
 
     @loader.command(alias="eval")
     async def e(self, message: Message):
@@ -54,25 +184,14 @@ class Evaluator(loader.Module):
             printed_output = output_buffer.getvalue()
         except Exception:
             item = LegacyException.from_exc_info(*sys.exc_info())
-
-            await utils.answer(
-                message,
-                self.strings("err").format(
-                    "4985626654563894116",
-                    "python",
-                    utils.escape_html(utils.get_args_raw(message)),
-                    "error",
-                    self.censor(
-                        (
-                            "\n".join(item.full_stack.splitlines()[:-1])
-                            + "\n\n"
-                            + "🚫 "
-                            + item.full_stack.splitlines()[-1]
-                        )
-                    ),
-                ),
+            raw_err = (
+                "\n".join(item.full_stack.splitlines()[:-1])
+                + "\n\n🚫 "
+                + item.full_stack.splitlines()[-1]
             )
-
+            clean_err = html.unescape(re.sub(r"</?(?:code|b)>", "", raw_err))
+            err_text = self.censor(clean_err)
+            await self._answer_eval(message, utils.get_args_raw(message), err=err_text)
             return
 
         def contains_message(obj):
@@ -95,29 +214,15 @@ class Evaluator(loader.Module):
             else:
                 result = str(result)
 
-        with contextlib.suppress(MessageIdInvalidError):
-            await utils.answer(
-                message,
-                self.strings["eval"].format(
-                    "4985626654563894116",
-                    "python",
-                    utils.escape_html(utils.get_args_raw(message)),
-                )
-                + (
-                    self.strings["result"].format(
-                        "python", f"{utils.escape_html(self.censor(str(result)))}"
-                    )
-                    if result is not None or not printed_output
-                    else ""
-                )
-                + (
-                    self.strings["output"].format(
-                        "python", utils.escape_html(self.censor(printed_output))
-                    )
-                    if printed_output
-                    else ""
-                ),
-            )
+        res_str = self.censor(str(result)) if (result is not None or not printed_output) else None
+        out_str = self.censor(printed_output) if printed_output else None
+        await self._answer_eval(
+            message,
+            utils.get_args_raw(message),
+            res=res_str,
+            out=out_str,
+        )
+
 
     @loader.command()
     async def ecpp(self, message: Message, c: bool = False):
