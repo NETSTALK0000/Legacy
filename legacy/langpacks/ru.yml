@@ -232,7 +232,7 @@ settings:
   what_prefix: "<emoji document_id=5382187118216879236>❓</emoji> <b>А какой префикс ставить то?</b>"
   prefix_incorrect: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Префикс должен состоять только из одного символа</b>"
   prefix_set: "{} <b>Префикс команд обновлен. Используй следующую команду, чтобы изменить его обратно:</b>\n<pre><code class=\"language-legacy\">{newprefix}setprefix {oldprefix}</code></pre>"
-  alias_created: "<emoji document_id=5197474765387864959>👍</emoji> <b>Алиас создан. Используй его через</b> <code>{}</code>"
+  alias_created: "<emoji document_id=5197474765387864959>👍</emoji> <b>Алиас создан.</b>\n<emoji document_id=5285522509783912219>💡</emoji> <b>Используй его через:</b> <code>{}</code>"
   aliases: "<blockquote><emoji document_id=5902449142575141204>🔗</emoji> <b>Алиасы:</b></blockquote>\n\n"
   no_command: "<emoji document_id=5210952531676504517>🚫</emoji> <b>Команда</b> <code>{}</code> <b>не существует</b>"
   unstable: "\n\n<emoji document_id=5355133243773435190>❕</emoji> <b>Вы используете нестабильную ветку</b> <code>{}</code><b>!</b>"
